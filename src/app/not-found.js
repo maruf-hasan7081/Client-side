@@ -1,0 +1,2 @@
+import Link from "next/link"; import { SearchX } from "lucide-react";
+export default function NotFound(){return <section className="section-pad"><div className="container-shell max-w-xl text-center"><SearchX className="mx-auto text-violet-600" size={62}/><p className="mt-5 text-sm font-black text-violet-600">404</p><h1 className="mt-2 text-4xl font-black">Page not found</h1><p className="mt-3 text-muted">The page you requested does not exist or may have moved.</p><Link className="btn btn-primary mt-6" href="/">Back to Home</Link></div></section>}
