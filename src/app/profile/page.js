@@ -6,25 +6,26 @@ import { toast } from "sonner";
 import PrivateRoute from "@/components/PrivateRoute";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
+import { profileImageToDataUrl } from "@/lib/imageFile";
 
 export default function ProfilePage() {
-  const { user, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const [name, setName] = useState("");
   const [photoURL, setPhotoURL] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (user) {
-      setName(user.displayName || "");
-      setPhotoURL(user.photoURL || "");
+      setName(profile?.name || user.displayName || "");
+      setPhotoURL(profile?.photoURL || "");
     }
-  }, [user]);
+  }, [profile, user]);
 
   async function updateUserProfile(event) {
     event.preventDefault();
     setBusy(true);
     try {
-      await updateProfile(user, { displayName: name, photoURL });
+      await updateProfile(user, { displayName: name });
       await apiFetch(`/users/${encodeURIComponent(user.email)}`, {
         method: "PATCH",
         body: JSON.stringify({ name, photoURL }),
@@ -35,6 +36,15 @@ export default function ProfilePage() {
       toast.error(error.message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handlePhotoChange(event) {
+    try {
+      setPhotoURL(await profileImageToDataUrl(event.target.files?.[0]));
+    } catch (error) {
+      event.target.value = "";
+      toast.error(error.message);
     }
   }
 
@@ -54,8 +64,19 @@ export default function ProfilePage() {
                 <input className="input" required value={name} onChange={(event) => setName(event.target.value)} />
               </div>
               <div>
-                <label className="label">Photo URL</label>
-                <input className="input" type="url" required value={photoURL} onChange={(event) => setPhotoURL(event.target.value)} />
+                <label className="label">Profile Image</label>
+                <div className="flex items-center gap-4">
+                  <div className="h-16 w-16 overflow-hidden rounded-xl border border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-900">
+                    {photoURL ? (
+                      <img src={photoURL} alt="Profile preview" className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="grid h-full w-full place-items-center text-xl font-black text-muted">
+                        {name.trim().charAt(0).toUpperCase() || "I"}
+                      </div>
+                    )}
+                  </div>
+                  <input className="input" type="file" accept="image/*" onChange={handlePhotoChange} />
+                </div>
               </div>
               <button className="btn btn-primary" disabled={busy}>{busy ? "Saving..." : "Update Profile"}</button>
             </form>

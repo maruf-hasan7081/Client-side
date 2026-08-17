@@ -10,6 +10,23 @@ import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import { auth, firebaseConfigured } from "@/lib/firebase";
 
+function getAuthErrorMessage(error) {
+  const code = error?.code;
+  if (code === "auth/unauthorized-domain") {
+    return "Firebase Auth e localhost authorized domain hisebe add kora nei.";
+  }
+  if (code === "auth/operation-not-allowed") {
+    return "Firebase Console e ei sign-in provider enable kora nei.";
+  }
+  if (code === "auth/popup-closed-by-user") {
+    return "Google login popup close kora hoyeche.";
+  }
+  if (code === "auth/popup-blocked") {
+    return "Browser Google login popup block koreche.";
+  }
+  return error?.message || "Login failed.";
+}
+
 export default function LoginPage() {
   return (
     <Suspense fallback={<LoadingSpinner label="Opening login..." />}>
@@ -48,7 +65,7 @@ function LoginForm() {
       const result = await signInWithEmailAndPassword(auth, email, password);
       await finishLogin(result.user);
     } catch (error) {
-      toast.error(error.message);
+      toast.error(getAuthErrorMessage(error));
     } finally {
       setBusy(false);
     }
@@ -61,7 +78,7 @@ function LoginForm() {
       const result = await signInWithPopup(auth, new GoogleAuthProvider());
       await finishLogin(result.user);
     } catch (error) {
-      toast.error(error.message);
+      toast.error(getAuthErrorMessage(error));
     } finally {
       setBusy(false);
     }

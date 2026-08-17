@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth, firebaseConfigured } from "@/lib/firebase";
-import { API_URL } from "@/lib/api";
+import { API_URL, apiFetch } from "@/lib/api";
 
 const AuthContext = createContext(null);
 
@@ -22,8 +22,25 @@ async function createApplicationJwt(user) {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [profileVersion, setProfileVersion] = useState(0);
+
+  async function loadProfile(currentUser) {
+    if (!currentUser?.email) {
+      setProfile(null);
+      return null;
+    }
+
+    try {
+      const data = await apiFetch(`/users/${encodeURIComponent(currentUser.email)}`);
+      setProfile(data);
+      return data;
+    } catch {
+      setProfile(null);
+      return null;
+    }
+  }
 
   useEffect(() => {
     if (!firebaseConfigured || !auth) {
@@ -36,35 +53,40 @@ export function AuthProvider({ children }) {
       if (!currentUser) {
         localStorage.removeItem("ideavault-token");
         setUser(null);
+        setProfile(null);
         setLoading(false);
         return;
       }
 
       try {
         await createApplicationJwt(currentUser);
+        await loadProfile(currentUser);
         setUser(currentUser);
       } catch (error) {
         console.error(error);
         localStorage.removeItem("ideavault-token");
         setUser(null);
+        setProfile(null);
       } finally {
         setLoading(false);
       }
     });
   }, []);
 
-  function refreshProfile() {
+  function refreshProfile(targetUser = user) {
     setProfileVersion((value) => value + 1);
+    return loadProfile(targetUser);
   }
 
   async function logout() {
     if (auth) await signOut(auth);
     localStorage.removeItem("ideavault-token");
     setUser(null);
+    setProfile(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, logout, exchangeJwt: createApplicationJwt, refreshProfile, profileVersion }}>
+    <AuthContext.Provider value={{ user, profile, loading, logout, exchangeJwt: createApplicationJwt, refreshProfile, profileVersion }}>
       {children}
     </AuthContext.Provider>
   );

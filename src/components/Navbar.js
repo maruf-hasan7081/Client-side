@@ -16,7 +16,7 @@ const links = [
 ];
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, profile, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -72,15 +72,15 @@ export default function Navbar() {
                 onClick={() => setProfileOpen((value) => !value)}
                 className="flex items-center gap-2 rounded-xl border border-slate-200 p-1.5 pr-2 dark:border-slate-700"
               >
-                {user.photoURL ? (
-                  <img src={user.photoURL} alt="Profile" className="h-8 w-8 rounded-lg object-cover" />
+                {profile?.photoURL ? (
+                  <img src={profile.photoURL} alt="Profile" className="h-8 w-8 rounded-lg object-cover" />
                 ) : (
                   <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-100 font-black text-violet-700 dark:bg-violet-950 dark:text-violet-200">
                     {(user.displayName || user.email || "U").charAt(0).toUpperCase()}
                   </span>
                 )}
                 <span className="hidden max-w-28 truncate text-sm font-bold sm:block">
-                  {user.displayName || "User"}
+                  {profile?.name || user.displayName || "User"}
                 </span>
                 <ChevronDown size={15} />
               </button>
@@ -88,7 +88,7 @@ export default function Navbar() {
               {profileOpen && (
                 <div className="card absolute right-0 mt-2 w-56 p-2">
                   <div className="border-b border-slate-200 p-2 text-xs dark:border-slate-700">
-                    <b className="block truncate">{user.displayName || "IdeaVault User"}</b>
+                    <b className="block truncate">{profile?.name || user.displayName || "IdeaVault User"}</b>
                     <span className="block truncate text-muted">{user.email}</span>
                   </div>
                   <Link
