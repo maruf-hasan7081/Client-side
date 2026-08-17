@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root { --surface: #ffffff; --ink: #0f172a; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f8fafc; color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+.dark body { background: #020617; color: #e2e8f0; }
+a { text-decoration: none; }
+button, input, textarea, select { font: inherit; }
+.container-shell { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; }
+.section-pad { padding-block: 4.5rem; }
+.card { border: 1px solid #e2e8f0; background: rgba(255,255,255,.94); border-radius: 1.25rem; box-shadow: 0 10px 30px rgba(15,23,42,.05); }
+.dark .card { border-color: #1e293b; background: rgba(15,23,42,.92); }
+.input { width: 100%; border: 1px solid #cbd5e1; background: white; color: #0f172a; border-radius: .8rem; padding: .78rem .9rem; outline: none; }
+.input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.13); }
+.dark .input { background: #0f172a; border-color: #334155; color: #f8fafc; }
+.label { display:block; font-size:.9rem; font-weight:700; margin-bottom:.4rem; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; border-radius:.8rem; padding:.72rem 1rem; font-weight:700; transition:.2s; cursor:pointer; border:0; }
+.btn-primary { background:#7c3aed; color:white; }
+.btn-primary:hover { background:#6d28d9; transform: translateY(-1px); }
+.btn-secondary { background:#e2e8f0; color:#0f172a; }
+.dark .btn-secondary { background:#1e293b; color:#f8fafc; }
+.btn-danger { background:#dc2626; color:white; }
+.badge { display:inline-flex; align-items:center; padding:.28rem .6rem; border-radius:999px; background:#ede9fe; color:#6d28d9; font-size:.75rem; font-weight:800; }
+.dark .badge { background:#2e1065; color:#ddd6fe; }
+.text-muted { color:#64748b; }
+.dark .text-muted { color:#94a3b8; }
+.line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.line-clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.prose-wrap { white-space: pre-wrap; overflow-wrap:anywhere; }
