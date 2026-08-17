@@ -1,3 +1,23 @@
-"use client";
-import Link from "next/link"; import { ArrowUpRight, Heart, MessageCircle } from "lucide-react";
-export default function IdeaCard({idea}){return <article className="card flex h-full flex-col overflow-hidden"><div className="h-44 overflow-hidden bg-slate-100 dark:bg-slate-800"><img src={idea.imageURL||"https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=70"} alt={idea.title} className="h-full w-full object-cover transition duration-300 hover:scale-105"/></div><div className="flex flex-1 flex-col p-5"><div className="mb-3 flex items-center justify-between gap-2"><span className="badge">{idea.category}</span><span className="text-xs text-muted">{idea.creatorName||"Community"}</span></div><h3 className="text-xl font-black">{idea.title}</h3><p className="line-clamp-3 mt-2 text-sm leading-6 text-muted">{idea.shortDescription}</p><div className="mt-auto flex items-center justify-between pt-5"><div className="flex gap-3 text-xs text-muted"><span className="flex items-center gap-1"><Heart size={14}/>{idea.likeCount??idea.likes?.length??0}</span><span className="flex items-center gap-1"><MessageCircle size={14}/>{idea.commentCount??0}</span></div><Link className="btn btn-primary px-3 py-2 text-sm" href={`/ideas/${idea._id}`}>View Details <ArrowUpRight size={15}/></Link></div></div></article>}
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+
+export default function IdeaCard({ idea }) {
+  return (
+    <article className="card flex h-full flex-col overflow-hidden">
+      <div className="h-44 overflow-hidden bg-slate-100 dark:bg-slate-800">
+        <img src={idea.imageURL} alt={idea.title} className="h-full w-full object-cover" />
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <span className="badge self-start">{idea.category}</span>
+        <h3 className="mt-3 text-xl font-black">{idea.title}</h3>
+        <p className="line-clamp-3 mt-2 text-sm leading-6 text-muted">{idea.shortDescription}</p>
+        <p className="mt-3 text-sm"><span className="font-bold">Target Audience:</span> <span className="text-muted">{idea.targetAudience}</span></p>
+        <div className="mt-auto pt-5">
+          <Link className="btn btn-primary px-3 py-2 text-sm" href={`/ideas/${idea._id}`}>
+            View Details <ArrowUpRight size={15} />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

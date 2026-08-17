@@ -1,3 +1,57 @@
 "use client";
-import Link from "next/link"; import { useEffect,useState } from "react"; import { MessageCircle } from "lucide-react"; import { toast } from "sonner"; import PrivateRoute from "@/components/PrivateRoute"; import LoadingSpinner from "@/components/LoadingSpinner"; import { useAuth } from "@/context/AuthContext"; import { apiFetch,formatDate } from "@/lib/api";
-export default function InteractionsPage(){const {user}=useAuth();const [rows,setRows]=useState([]);const [loading,setLoading]=useState(true);useEffect(()=>{if(!user)return;apiFetch(`/interactions/${encodeURIComponent(user.email)}`).then(setRows).catch(e=>toast.error(e.message)).finally(()=>setLoading(false))},[user]);return <PrivateRoute><section className="section-pad"><div className="container-shell"><div className="mb-7"><span className="badge">Activity</span><h1 className="mt-3 text-4xl font-black">My Interactions</h1><p className="mt-2 text-muted">Ideas where you have participated through comments.</p></div>{loading?<LoadingSpinner/>:<div className="grid gap-4">{rows.filter(r=>r.idea?._id).map(r=><Link href={`/ideas/${r.idea._id}`} key={r._id} className="card flex gap-4 p-5 transition hover:border-violet-300"><MessageCircle className="mt-1 shrink-0 text-violet-600"/><div><h2 className="font-black">{r.idea?.title||'Deleted idea'}</h2><p className="mt-1 text-sm">“{r.text}”</p><p className="mt-2 text-xs text-muted">{formatDate(r.createdAt)}</p></div></Link>)}{!rows.length&&<div className="card p-8 text-center">No comment interactions yet.</div>}</div>}</div></section></PrivateRoute>}
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { MessageCircle } from "lucide-react";
+import { toast } from "sonner";
+import PrivateRoute from "@/components/PrivateRoute";
+import LoadingSpinner from "@/components/LoadingSpinner";
+import { useAuth } from "@/context/AuthContext";
+import { apiFetch, formatDate } from "@/lib/api";
+
+export default function MyInteractionsPage() {
+  const { user } = useAuth();
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    setLoading(true);
+    apiFetch(`/interactions/${encodeURIComponent(user.email)}`)
+      .then(setItems)
+      .catch((error) => toast.error(error.message))
+      .finally(() => setLoading(false));
+  }, [user]);
+
+  return (
+    <PrivateRoute>
+      <section className="section-pad">
+        <div className="container-shell">
+          <div className="mb-7">
+            <span className="badge">My Interactions</span>
+            <h1 className="mt-3 text-4xl font-black">Commented Ideas</h1>
+          </div>
+
+          {loading ? (
+            <LoadingSpinner />
+          ) : (
+            <div className="grid gap-4">
+              {items.map((item) => (
+                <div key={item.idea._id} className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+                  <MessageCircle className="shrink-0 text-violet-600" />
+                  <div className="flex-1">
+                    <span className="badge">{item.idea.category}</span>
+                    <h2 className="mt-2 text-xl font-black">{item.idea.title}</h2>
+                    <p className="mt-1 text-sm text-muted">Last commented: {formatDate(item.lastCommentAt)}</p>
+                  </div>
+                  <Link href={`/ideas/${item.idea._id}`} className="btn btn-primary">View Details</Link>
+                </div>
+              ))}
+              {!items.length && <div className="card p-8 text-center">You have not commented on any ideas yet.</div>}
+            </div>
+          )}
+        </div>
+      </section>
+    </PrivateRoute>
+  );
+}

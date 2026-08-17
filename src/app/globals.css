@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root { --surface: #ffffff; --ink: #0f172a; }
 * { box-sizing: border-box; }
